@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pwdel/research-mcp/blob/main/src/research_mcp/catalog.schema.json",
+  "title": "Research MCP catalog version 1",
+  "description": "Structural schema for the generated runtime snapshot. CLI validation additionally checks hashes, identities, source/data agreement and graph references; a digest is not an authenticity signature.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "format",
+    "exporter_version",
+    "project_id",
+    "project",
+    "sources",
+    "records",
+    "documents",
+    "edges",
+    "hierarchy",
+    "lab_import",
+    "external",
+    "interpretation",
+    "payload_sha256",
+    "registry_source",
+    "registry_text"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "format": {
+      "const": "research-mcp-catalog"
+    },
+    "exporter_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "project_id": {
+      "$ref": "#/$defs/projectId"
+    },
+    "project": {
+      "$ref": "#/$defs/project"
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/snapshot"
+      }
+    },
+    "registry_source": {
+      "$ref": "#/$defs/source"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "hierarchy": {
+      "$ref": "#/$defs/hierarchy"
+    },
+    "lab_import": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "repository",
+            "commit"
+          ],
+          "properties": {
+            "repository": {
+              "$ref": "#/$defs/repository"
+            },
+            "commit": {
+              "$ref": "#/$defs/commit"
+            },
+            "node_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stageId"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/source"
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason",
+              "bytes",
+              "verification"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verification": {
+                "enum": [
+                  "referenced-not-read",
+                  "computed-from-git"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "registry_text": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "projectId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "stageId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://[^\\s?#]+$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repository-relative path; traversal and Git mode checks are enforced by the core validator."
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "commit",
+        "path",
+        "url",
+        "sha256"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "repository",
+        "commit",
+        "ref",
+        "role"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "catalog_source",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/projectId"
+        },
+        "catalog_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "repository"
+            ],
+            "properties": {
+              "repository": {
+                "$ref": "#/$defs/repository"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "max_inline_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 10000000
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "path"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "id",
+        "evidence_kind",
+        "status"
+      ],
+      "description": "Original source record fields are retained; source validators own the research contract.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stageId"
+        },
+        "evidence_kind": {
+          "enum": [
+            "planned",
+            "documentation",
+            "simulation",
+            "bench",
+            "field"
+          ]
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed",
+            "superseded"
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "repository",
+              "commit",
+              "path"
+            ],
+            "properties": {
+              "repository": {
+                "$ref": "#/$defs/repository"
+              },
+              "commit": {
+                "$ref": "#/$defs/commit"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "stage_id",
+        "title",
+        "text",
+        "metadata",
+        "source",
+        "registry_pointer"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}:stage:[a-z][a-z0-9-]{0,79}$"
+        },
+        "stage_id": {
+          "$ref": "#/$defs/stageId"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "registry_pointer": {
+          "type": "string",
+          "pattern": "^/nodes/[0-9]+$"
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "text",
+        "source",
+        "owners",
+        "bytes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}:document:[a-f0-9]{24}$"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stageId"
+          },
+          "uniqueItems": true
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "data": {}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "relation",
+        "rationale"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/stageId"
+        },
+        "to": {
+          "$ref": "#/$defs/stageId"
+        },
+        "relation": {
+          "enum": [
+            "informs",
+            "prerequisite_for",
+            "validates",
+            "refutes",
+            "superseded_by"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    },
+    "hierarchy": {
+      "type": "object",
+      "properties": {
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "acceptance": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "classifications": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "milestones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
