@@ -1,0 +1,30 @@
+{
+  "id": "crawler",
+  "catalog_source": "docs",
+  "sources": {
+    "docs": {
+      "repository": "https://github.com/pwdel/autonomous-crawler-docs",
+      "ref": "HEAD",
+      "role": "documentation"
+    },
+    "lab": {
+      "repository": "https://github.com/pwdel/autonomous-crawler-lab",
+      "ref": "published",
+      "role": "lab"
+    },
+    "workflow": {
+      "repository": "https://github.com/pwdel/vehicle-research-plugins",
+      "ref": "HEAD",
+      "role": "workflow"
+    }
+  },
+  "max_inline_bytes": 1000000,
+  "include": [
+    {"source": "lab", "path": "results/pi-wake-battery/summary.json", "kind": "results"},
+    {"source": "lab", "path": "results/pi-service-priority/summary.json", "kind": "results"},
+    {"source": "lab", "path": "results/pi-wake-control/triggers-and-polls.json", "kind": "results"},
+    {"source": "lab", "path": "configs/pi-wake-battery/protocol.json", "kind": "configuration"},
+    {"source": "lab", "path": "configs/pi-wake-battery/packs.json", "kind": "configuration"},
+    {"source": "lab", "path": "configs/pi-wake-battery/service-priority.json", "kind": "configuration"}
+  ]
+}
