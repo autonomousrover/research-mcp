@@ -18,13 +18,117 @@
       "role": "workflow"
     }
   },
-  "max_inline_bytes": 1000000,
+  "max_inline_bytes": 2097152,
   "include": [
-    {"source": "lab", "path": "results/pi-wake-battery/summary.json", "kind": "results"},
-    {"source": "lab", "path": "results/pi-service-priority/summary.json", "kind": "results"},
-    {"source": "lab", "path": "results/pi-wake-control/triggers-and-polls.json", "kind": "results"},
-    {"source": "lab", "path": "configs/pi-wake-battery/protocol.json", "kind": "configuration"},
-    {"source": "lab", "path": "configs/pi-wake-battery/packs.json", "kind": "configuration"},
-    {"source": "lab", "path": "configs/pi-wake-battery/service-priority.json", "kind": "configuration"}
+    {
+      "source": "lab",
+      "path": "results/pi-wake-battery/summary.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/pi-service-priority/summary.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/pi-wake-control/triggers-and-polls.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "configs/pi-wake-battery/protocol.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/pi-wake-battery/packs.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/pi-wake-battery/service-priority.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/model.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/requirements.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/market.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/construction.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/protocol.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "configs/interconnect/operating-envelopes.json",
+      "kind": "configuration"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/harness/complete-bom.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/harness/order-1.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/harness/order-5.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/carrier/complete-bom.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/carrier/order-1.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/carrier/order-5.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/junction-carrier/run-05/comparison.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/rover-breadboard/run-03/cases.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "results/interconnect-review/run-01/figure-data.json",
+      "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "web/interconnect/display.json",
+      "kind": "results"
+    }
   ]
 }
