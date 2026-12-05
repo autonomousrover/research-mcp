@@ -129,6 +129,11 @@
       "source": "lab",
       "path": "web/interconnect/display.json",
       "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "research/evidence/interconnect-provenance-gaps.json",
+      "kind": "results"
     }
   ]
 }
