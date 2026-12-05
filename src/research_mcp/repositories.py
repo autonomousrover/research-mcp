@@ -1,4 +1,5 @@
 """Explicit Git snapshot reads. Working-tree contents never supply evidence."""
+from collections.abc import Mapping
 import hashlib
 from pathlib import Path, PurePosixPath
 import re
@@ -36,6 +37,26 @@ def source(repository, commit, path, body=None):
     return result
 
 
+class _GitTree(Mapping):
+    """Listing paths needs only tree entries. Indexing one retains the size tuple."""
+    def __init__(self, entries, size):
+        self.entries = entries
+        self._size = size
+
+    def __iter__(self):
+        return iter(self.entries)
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __contains__(self, path):
+        return path in self.entries
+
+    def __getitem__(self, path):
+        mode, oid = self.entries[path]
+        return mode, oid, self._size(oid)
+
+
 class GitReader:
     def __init__(self, root, repository):
         self.root = Path(root).resolve()
@@ -45,8 +66,13 @@ class GitReader:
             raise ValueError('Repository identity mismatch: ' + self.repository)
         self._trees = {}
         self._commits = {}
-        self._process = subprocess.Popen(['git', '--no-replace-objects', '-C', str(self.root), 'cat-file', '--batch'],
-                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self._sizes = {}
+        self._metadata = None
+        self._process = self._batch('--batch')
+
+    def _batch(self, option):
+        return subprocess.Popen(['git', '--no-replace-objects', '-C', str(self.root), 'cat-file', option],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
     def git(self, *args):
         try:
@@ -66,45 +92,64 @@ class GitReader:
         commit = self.resolve(commit)
         if commit not in self._trees:
             items = {}
-            for row in self.git('ls-tree', '-rlz', commit).split(b'\0'):
+            for row in self.git('ls-tree', '-rz', commit).split(b'\0'):
                 if not row:
                     continue
                 head, path = row.split(b'\t', 1)
-                mode, kind, oid, size = head.split()
+                mode, kind, oid = head.split()
                 if kind == b'blob':
-                    items[path.decode()] = (mode.decode(), oid.decode(), int(size))
-            self._trees[commit] = items
+                    items[path.decode()] = (mode.decode(), oid.decode())
+            self._trees[commit] = _GitTree(items, self._size)
         return self._trees[commit]
 
-    def info(self, path, commit):
+    def _entry(self, path, commit):
         safe_path(path)
         try:
-            info = self.tree(commit)[path]
+            info = self.tree(commit).entries[path]
         except KeyError as e:
             raise ValueError('Missing committed source path: ' + path) from e
         if info[0] not in ('100644', '100755'):
             raise ValueError('Unsupported source path mode (symlinks are not followed): ' + path)
         return info
 
+    def _request(self, process, oid):
+        if not re.fullmatch(r'[a-f0-9]{40}', oid):
+            raise ValueError('Invalid Git object ID')
+        key = oid.encode('ascii')
+        process.stdin.write(key + b'\n')
+        process.stdin.flush()
+        header = process.stdout.readline().split()
+        if header == [key, b'missing']:
+            raise ValueError('Missing committed Git blob: ' + oid)
+        if len(header) != 3 or header[:2] != [key, b'blob'] or not header[2].isdigit():
+            raise ValueError('Invalid Git blob response: ' + oid)
+        size = int(header[2])
+        if self._sizes.setdefault(oid, size) != size:
+            raise ValueError('Inconsistent Git blob size: ' + oid)
+        return size
+
+    def _size(self, oid):
+        if oid not in self._sizes:
+            if self._metadata is None:
+                self._metadata = self._batch('--batch-check')
+            return self._request(self._metadata, oid)
+        return self._sizes[oid]
+
+    def info(self, path, commit):
+        mode, oid = self._entry(path, commit)
+        return mode, oid, self._size(oid)
+
     def read(self, path, commit):
-        _, oid, size = self.info(path, commit)
-        self._process.stdin.write((oid + '\n').encode())
-        self._process.stdin.flush()
-        header = self._process.stdout.readline().split()
-        if len(header) != 3 or header[1] != b'blob' or int(header[2]) != size:
-            raise ValueError('Invalid Git blob response')
+        _, oid = self._entry(path, commit)
+        size = self._request(self._process, oid)
         body = self._process.stdout.read(size)
         if len(body) != size or self._process.stdout.read(1) != b'\n':
             raise ValueError('Truncated Git blob')
         return body
 
     def sha256(self, path, commit):
-        _, oid, size = self.info(path, commit)
-        self._process.stdin.write((oid + '\n').encode())
-        self._process.stdin.flush()
-        header = self._process.stdout.readline().split()
-        if len(header) != 3 or header[1] != b'blob' or int(header[2]) != size:
-            raise ValueError('Invalid Git blob response')
+        _, oid = self._entry(path, commit)
+        size = self._request(self._process, oid)
         digest = hashlib.sha256()
         remaining = size
         while remaining:
@@ -118,6 +163,17 @@ class GitReader:
         return digest.hexdigest()
 
     def close(self):
-        self._process.stdin.close()
-        self._process.stdout.close()
-        self._process.wait()
+        self._trees.clear()
+        for process in (self._process, self._metadata):
+            if process is None:
+                continue
+            try:
+                process.stdin.close()
+            except BrokenPipeError:
+                pass
+            process.stdout.close()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
