@@ -134,6 +134,11 @@
       "source": "lab",
       "path": "research/evidence/interconnect-provenance-gaps.json",
       "kind": "results"
+    },
+    {
+      "source": "lab",
+      "path": "research/sources/interconnect-2026-12-04/wire-purchase-and-crimp-fit.json",
+      "kind": "results"
     }
   ]
 }
