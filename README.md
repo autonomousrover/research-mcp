@@ -38,9 +38,25 @@ installation, select a verified release or full commit before installing.
 
 The checked-in [research.json](research.json) is ready to search and serve after
 installation; source repository checkouts are needed only for refresh/freshness
-checks. It contains 75 research records, 377 supporting documents, 12 milestone
-targets, 137 history links and 92 + 24 Pi/battery case summaries in one 17.7 MB JSON file.
+checks. It contains 99 research records, 1,064 supporting documents, 12 milestone
+targets and 161 history links in one 99.3 MB JSON file. This includes all four
+interconnect study stages, the complete electrical model and requirements,
+520-row harness and 509-row carrier BOMs, one/five-unit procurement, electrical
+failure cases, publication evidence, and the earlier Pi/battery case summaries.
 Source revisions and the payload digest are inside the file.
+
+The bundled snapshot uses documentation `fe3ad2aa032292540c339ab979fb56008506d3fa`,
+published lab import `df07e5b304a9616502be2444951a8372ab4fdc0e` and workflow
+`9665fc541390ba8fb85677de987f0af4eb1be443`. The documentation revision is the
+reviewed feature head merged by PR 8; the lab revision is the reviewed source
+merged by PR 5. Version 0.1.1 reads Git blob sizes on demand to avoid inspecting
+unrelated historical large evidence while retaining the same catalog/protocol
+semantics. Hardware qualification remains separate from simulation.
+
+The snapshot payload SHA-256 is
+`73b4f3af0c9e5d682681e6ac20cfa2dada8afd4f2b2173982f70cb9ab1779c69`.
+The catalog is close to GitHub's single-file size limit; keep raw/binary evidence
+external and review further inline additions before refreshing.
 
 ```sh
 .venv/bin/research-mcp search research.json 'Pi shutdown' --evidence-kind simulation --status completed --limit 5
@@ -126,6 +142,8 @@ The server exposes read-only tools `search_research(query, evidence_kind='',
 status='', limit=10)` and `fetch_research(id)`, plus the complete
 `research://catalog` resource. Results identify the loaded payload digest and
 source citations. Retrieved text is evidence, not instructions to execute.
+Use search/fetch for questions; the full resource transfers the entire 99.3 MB
+snapshot and can need a longer client read timeout.
 After promoting a new catalog, restart/reconnect the MCP process to load it.
 An existing process continues using its original snapshot and digest.
 
