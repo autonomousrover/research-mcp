@@ -13,7 +13,7 @@
       "role": "lab"
     },
     "workflow": {
-      "repository": "https://github.com/pwdel/vehicle-research-plugins",
+      "repository": "https://github.com/autonomousrover/vehicle-research-plugins",
       "ref": "HEAD",
       "role": "workflow"
     }
@@ -140,5 +140,10 @@
       "path": "research/sources/interconnect-2026-12-04/wire-purchase-and-crimp-fit.json",
       "kind": "results"
     }
-  ]
+  ],
+  "transport_repositories": {
+    "docs": "https://github.com/autonomousrover/autonomous-crawler-docs",
+    "lab": "https://github.com/autonomousrover/autonomous-crawler-lab",
+    "workflow": "https://github.com/autonomousrover/vehicle-research-plugins"
+  }
 }
