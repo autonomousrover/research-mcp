@@ -24,7 +24,7 @@ uses the official SDK, pinned to `mcp==2.3.0` in the optional `protocol` extra.
 Use a virtual environment; installation does not configure any MCP client.
 
 ```sh
-git clone https://github.com/pwdel/research-mcp.git
+git clone https://github.com/autonomousrover/research-mcp.git
 cd research-mcp
 python3 -m venv .venv
 .venv/bin/python -m pip install '.[protocol]'
@@ -65,11 +65,16 @@ external and review further inline additions before refreshing.
 ```
 
 Research Workflow 0.7.0 adds the marketplace's
-[mcp-catalog skill](https://github.com/pwdel/vehicle-research-plugins/tree/main/plugins/research-workflow/skills/mcp-catalog).
+[mcp-catalog skill](https://github.com/autonomousrover/vehicle-research-plugins/tree/main/plugins/research-workflow/skills/mcp-catalog).
 Declare the server project configuration and catalog location in the consuming
 project's guidance so that its notebook/graph/Pages workflows route catalog
 maintenance to that skill. Updating the marketplace source does not change an
 already installed client plugin; refresh that installation to load the new skill.
+
+The bundled file preserves its original export. Current crawler exports are built
+by the documentation repository's [manual catalog workflow](https://github.com/autonomousrover/autonomous-crawler-docs/actions/workflows/mcp-catalog.yml).
+That workflow validates the published docs revision and its selected lab import,
+then produces a catalog artifact for installation.
 
 ## Build from committed research
 
@@ -84,6 +89,14 @@ IDs; imported lab records are included once. Lab `ref: "published"` resolves to
 the exact lab commit in the selected docs `research/lab-import.json`, rather
 than the lab checkout's newer HEAD. Supply checkouts with matching Git `origin`
 identities and those commits available locally.
+
+The repositories now live under `autonomousrover`. The crawler configuration
+retains the original docs/lab evidence identities and declares their current
+transport locations in `transport_repositories`. Exporter 0.1.1 still compares
+`origin` against the configured evidence identity; the manual workflow uses
+dedicated export checkouts and sets those identities without changing research
+records or ordinary development checkouts. The schema's original `$id` remains
+stable and resolves through GitHub's repository redirect.
 
 Run these commands from the server checkout, replacing `/path/...` with absolute
 checkout paths. Output must be **outside every configured source repository**;
