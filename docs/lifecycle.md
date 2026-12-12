@@ -67,3 +67,47 @@ their hashes still match the migration receipt. Existing processes do not change
 runtime on reinstall; allow their owning clients to close/reconnect normally.
 Catalog data, selections and research evidence need no rollback because this
 runtime/configuration migration never rewrites them.
+
+## macOS benchmark (2026-12-12)
+
+The same 99,725,907-byte installed snapshot and pinned MCP SDK 2.3.0 were used
+with isolated owned stdio clients on a 16 GB Apple Silicon MacBook Air. Physical
+footprint was measured with `footprint -p`, including compressed memory. The
+existing five native clients remained running throughout the measurements.
+
+| Check | 0.1.1 | Installed 0.1.2 |
+| --- | ---: | ---: |
+| Initialize/list only, after 5 seconds | 1,089 MB | 51 MB |
+| First research search, after 5 seconds | 942 MB | 558 MB |
+| Peak across initialize and first search | 1,263 MB | 561 MB |
+| Initialize/list duration | 5.349 s | 0.304 s |
+| First search duration (new version includes deferred load) | 0.570 s | 2.228 s |
+| After parsed-data eviction | retained until process exit | 145 MB |
+
+Idle eviction used a two-second test setting, with measurement five seconds after
+search, followed by successful fetch/reload and EOF exit. Production defaults to
+300 seconds, sampled at intervals up to 30 seconds. Unit tests cover the default
+threshold and reload consistency after atomic replacement. The original
+long-lived native process reported 415 MB with a 1,147 MB historical peak.
+Fresh-process and long-idle values differ because macOS/Python reclamation is
+asynchronous; later runs varied. Do not treat a lower RSS as freed physical memory
+or compare differently aged processes as a controlled measurement.
+
+Search returned the same top three IDs, source commits and payload hash before
+and after; fetch and negative search passed. EOF exited with status 0 before and
+after, confirming that the observed accumulation was connected client retention,
+not a reproduced EOF leak. Three identical Codex 0.177.1 conversations shared one
+connection; two environment variants created two more, all retained after
+unsubscribe. An unrelated project without registration created none. Shutting
+down and restarting that isolated app-server released all owned connections.
+The actual shared desktop host was not restarted.
+
+Reproduce on macOS, choosing a suitable research catalog and executable:
+
+```sh
+python3 scripts/benchmark_stdio.py --output /tmp/mcp-profile.json -- /absolute/venv/bin/research-mcp serve /absolute/research.json
+python3 scripts/benchmark_stdio.py --output /tmp/mcp-eviction.json -- /absolute/venv/bin/research-mcp serve /absolute/research.json --idle-unload-seconds 2
+```
+
+Use the consuming workspace's resource admission procedure before the real-data
+benchmark. The script owns one child and always closes/reaps it, including failures.
