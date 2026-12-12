@@ -21,7 +21,13 @@ def encoded(value):
 
 
 def digest(value):
-    return hashlib.sha256(encoded({k: v for k, v in value.items() if k != 'payload_sha256'})).hexdigest()
+    # Same canonical bytes as encoded(), without a catalog-sized string/list/bytes trio.
+    encoder = json.JSONEncoder(sort_keys=True, ensure_ascii=False, indent=2, allow_nan=False)
+    result = hashlib.sha256()
+    for chunk in encoder.iterencode({k: v for k, v in value.items() if k != 'payload_sha256'}):
+        result.update(chunk.encode())
+    result.update(b'\n')
+    return result.hexdigest()
 
 
 def _pairs(items):
@@ -165,8 +171,6 @@ def validate_catalog(value, verify_digest=True):
         _valid_source(ref)
     if 'registry_source' in value:
         _valid_source(value['registry_source'])
-    if verify_digest and value.get('payload_sha256') != digest(value):
-        raise ValueError('Catalog payload digest mismatch')
     return value
 
 

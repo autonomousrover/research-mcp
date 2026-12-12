@@ -2,7 +2,8 @@
 
 Search engineering research through a read-only MCP server backed by one
 generated `research.json`. The original documentation, lab and workflow
-repositories remain authoritative. The server loads the catalog once at startup
+repositories remain authoritative. The server pins the catalog at startup and
+loads/validates it only on the first research call
 and needs no source checkouts, database, vector service or LLM at runtime.
 
 The catalog contains records, full notebooks, directed history, milestone and
@@ -159,6 +160,31 @@ Use search/fetch for questions; the full resource transfers the entire 99.3 MB
 snapshot and can need a longer client read timeout.
 After promoting a new catalog, restart/reconnect the MCP process to load it.
 An existing process continues using its original snapshot and digest.
+
+Version 0.1.2 removes the CLI's duplicate catalog load and streams canonical
+digest calculation. Initialize/list operations allocate no dataset. Parsed data
+is released after 300 idle seconds and reloaded from the same pinned inode on
+the next research call; `--idle-unload-seconds 0` disables eviction. `--eager`
+requests validation before initialization. Invalid lazy snapshots fail clearly
+on their first research call. Always promote catalogs with atomic replacement.
+The complete resource reads the pinned validated bytes; search/fetch retain their
+existing schemas, ranking, evidence filters and citations.
+
+Register the server in trusted projects, using the backed-up migration preview:
+
+```sh
+research-mcp configure-codex --project /absolute/project --executable /absolute/venv/bin/research-mcp --catalog /absolute/research.json
+# Repeat with --apply after inspecting the preview. Repeat --project for separate repository roots.
+research-mcp diagnostics --footprint
+research-mcp cleanup
+```
+
+The migration removes only the matching global research-mcp table, preserves
+other settings and creates private backups. Existing connections remain intact.
+An individual CLI invocation can opt out with
+`codex -c mcp_servers.research-mcp.enabled=false`. See [lifecycle and rollback
+details](docs/lifecycle.md). Physical footprint includes memory that RSS may omit
+on macOS. Legacy loaded hashes are unknown, even when the disk hash is known.
 
 ## Tests
 
