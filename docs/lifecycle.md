@@ -6,8 +6,8 @@ closes the pinned catalog descriptor and removes the lifecycle receipt. The CLI
 also closes resources on failed eager startup and unwinding. SIGTERM/process death
 releases OS resources; `cleanup` removes receipts for confirmed dead PIDs.
 
-Codex may share a connection across equivalent conversations and retain it for
-the host lifetime after conversations unsubscribe. Different MCP configurations
+Codex may share a connection across equivalent conversations and retain it while
+threads remain loaded, including the inactivity grace period after unsubscribe. Different MCP configurations
 can create independent retained connections. A process with live protocol pipes
 is not an orphan. The SDK duplicates stdin/stdout; fd 0 may be `/dev/null` while
 the actual wire is still connected. Closing a conversation or changing a global
@@ -97,8 +97,10 @@ Search returned the same top three IDs, source commits and payload hash before
 and after; fetch and negative search passed. EOF exited with status 0 before and
 after, confirming that the observed accumulation was connected client retention,
 not a reproduced EOF leak. Three identical Codex 0.177.1 conversations shared one
-connection; two environment variants created two more, all retained after
-unsubscribe. An unrelated project without registration created none. Shutting
+connection; two environment variants created two more, all still present during
+the short post-unsubscribe observation. This does not establish host-lifetime
+retention: Codex documents a no-subscriber inactivity grace period before thread
+unload. An unrelated project without registration created none. Shutting
 down and restarting that isolated app-server released all owned connections.
 The actual shared desktop host was not restarted.
 
